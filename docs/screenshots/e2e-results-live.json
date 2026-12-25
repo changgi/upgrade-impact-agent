@@ -1,0 +1,192 @@
+{
+  "base": "https://changgi.github.io/upgrade-impact-agent",
+  "results": [
+    {
+      "ok": true,
+      "name": "단일 h1",
+      "detail": "h1=1"
+    },
+    {
+      "ok": true,
+      "name": "콘솔 오류 없음",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "코퍼스 32개 업그레이드 로드",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "초기 학습 규칙 2건 활성",
+      "detail": "2"
+    },
+    {
+      "ok": true,
+      "name": "업그레이드 목록 32개",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "U21 호출부 카드 4건",
+      "detail": "4"
+    },
+    {
+      "ok": true,
+      "name": "기본 U21: 알림 3 + 조용히 통과 1",
+      "detail": "4"
+    },
+    {
+      "ok": true,
+      "name": "U21 알림 카드 3건",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "알림 카드에 삭제·이름 변경된 API",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "알림 카드에 판단 갈림(deprecated 경고)",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "알림 카드마다 최소 안전 패치 표시",
+      "detail": "3"
+    },
+    {
+      "ok": true,
+      "name": "패치마다 검증 테스트 표시",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "승인하면 승인한 패치 목록으로 이동",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "승인 카드에 패치가 함께 남는다",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "승인 후 남은 알림 2건",
+      "detail": "2"
+    },
+    {
+      "ok": true,
+      "name": "U21 남은 판단 갈림 1건(deprecated 경고)",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "U21 거절 → 회귀시험 통과 · 규칙 활성화",
+      "detail": "과거 32개 업그레이드 회귀시험 — 오탐 1 → 0 (-1) · 미탐 0 · 오탐 1건 감소 · 미탐 0건 "
+    },
+    {
+      "ok": true,
+      "name": "활성화 후 판단 갈림 0건",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "조용히 내려간 카드에 학습 규칙 R-4 표시",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "U13 알림 1건(ReactDOM.render 제거)",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "U13 거절 → 미탐 발생으로 규칙 차단",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "차단 사유에 놓친 호출부 표시",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "재생 타임라인 9단계",
+      "detail": "9"
+    },
+    {
+      "ok": true,
+      "name": "6번째 단계(런북 매칭) 스테이지 표시",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "다음 단계(classify_impact) 이동",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "규칙 화면: 활성 R-1·R-2·R-4 + 차단 R-3·R-5",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "활성 규칙 3건",
+      "detail": "3"
+    },
+    {
+      "ok": true,
+      "name": "차단 후보 2건",
+      "detail": "2"
+    },
+    {
+      "ok": true,
+      "name": "스크립트 학습 기록 3건",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "벤치마크 표: F1 0.981 vs 0.333",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "벤치마크 비교표 3개 시스템",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "작동 방식 카드 5개",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "파이프라인 9단계 + 읽는 법 5줄",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "390px 가로 넘침 없음",
+      "detail": "{\"sw\": 390, \"cw\": 390}"
+    },
+    {
+      "ok": true,
+      "name": "1440px 가로 넘침 없음",
+      "detail": "{\"sw\": 1440, \"cw\": 1440}"
+    },
+    {
+      "ok": true,
+      "name": "전체 흐름 콘솔 오류 없음",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "초기화 후 학습 규칙 2건으로 복귀",
+      "detail": ""
+    }
+  ],
+  "passed": 37,
+  "total": 37
+}
