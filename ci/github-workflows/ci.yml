@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: 시험 · 벤치마크 게이트 · 문서 대조
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: 저장소 받기
+        uses: actions/checkout@v7
+
+      - name: Node.js 22 설정
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 구문 검사
+        run: |
+          node --check engine/triage.js
+          node --check engine/policy.js
+          node --check engine/baseline.js
+          node --check app/app.js
+          node --check server/server.mjs
+
+      - name: 단위 시험 (64개)
+        run: npm test
+
+      - name: 벤치마크 게이트 (7회 반복 · 보고서는 쓰지 않음)
+        run: node scripts/benchmark.mjs --gate --no-write
+
+      - name: 문서 수치 대조
+        run: python3 scripts/verify_doc_sync.py --gate
+      - name: 서버 health · 화면 200 확인
+        run: |
+          HOST=127.0.0.1 PORT=8787 node server/server.mjs &
+          SERVER_PID=$!
+          for i in $(seq 1 50); do
+            if curl -sf http://127.0.0.1:8787/api/health > /dev/null; then break; fi
+            sleep 0.2
+          done
+          curl -s http://127.0.0.1:8787/api/health
+          echo
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/)" = "200"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/app/app.js)" = "200"
+          curl -s http://127.0.0.1:8787/api/scenarios | head -c 60
+          echo
+          kill $SERVER_PID

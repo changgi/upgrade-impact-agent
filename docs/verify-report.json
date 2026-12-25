@@ -1,0 +1,116 @@
+{
+  "schema": "verify-report.v1",
+  "project": "/workspace/repos/upgrade-impact-agent",
+  "name": "upgrade-impact-agent",
+  "stack": "other",
+  "started_at": "2026-12-25T20:59:04",
+  "build": [
+    {
+      "command": "node --check engine/triage.js && node --check engine/policy.js && node --check engine/baseline.js && node --check app/app.js && node --check server/server.mjs",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.696,
+      "timed_out": false,
+      "ok": true
+    }
+  ],
+  "launch": {
+    "command": "HOST=127.0.0.1 PORT=8787 node server/server.mjs",
+    "health_url": "http://127.0.0.1:8787/api/health",
+    "ready": true,
+    "ready_ms": 256,
+    "last_error": null
+  },
+  "checks": [
+    {
+      "command": "curl -s http://127.0.0.1:8787/api/health",
+      "exit_code": 0,
+      "stdout": "{\"ok\":true,\"service\":\"upgrade-impact-agent\",\"version\":\"1.0.0\",\"scenarios\":32,\"activeRules\":2}",
+      "stderr": "",
+      "seconds": 0.053,
+      "timed_out": false,
+      "name": "health-ok",
+      "ok": true,
+      "why": "ok"
+    },
+    {
+      "command": "curl -s -o /dev/null -w \"%{http_code}\" http://127.0.0.1:8787/",
+      "exit_code": 0,
+      "stdout": "200",
+      "stderr": "",
+      "seconds": 0.019,
+      "timed_out": false,
+      "name": "index-200",
+      "ok": true,
+      "why": "ok"
+    },
+    {
+      "command": "curl -s -o /dev/null -w \"%{http_code}\" http://127.0.0.1:8787/app/app.js",
+      "exit_code": 0,
+      "stdout": "200",
+      "stderr": "",
+      "seconds": 0.011,
+      "timed_out": false,
+      "name": "app-js-200",
+      "ok": true,
+      "why": "ok"
+    },
+    {
+      "command": "curl -s http://127.0.0.1:8787/api/scenarios | head -c 40",
+      "exit_code": 0,
+      "stdout": "{\"count\":32,\"scenarios\":[{\"id\":\"U01\",\"ti",
+      "stderr": "",
+      "seconds": 0.03,
+      "timed_out": false,
+      "name": "scenarios-api",
+      "ok": true,
+      "why": "ok"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "stdout": "ON 은 1.0.0\n  ---\n  duration_ms: 1.20285\n  ...\n# Subtest: 상태 머신 — 9단계 파이프라인 + 승인/거절 종료 상태\nok 39 - 상태 머신 — 9단계 파이프라인 + 승인/거절 종료 상태\n  ---\n  duration_ms: 0.71235\n  ...\n# Subtest: 런북 — 조용히 통과 Q1–Q7 · 알림 W1–W6 · 판단 갈림 G1\nok 40 - 런북 — 조용히 통과 Q1–Q7 · 알림 W1–W6 · 판단 갈림 G1\n  ---\n  duration_ms: 0.2168\n  ...\n# Subtest: 정규화 — 호출부 kind 기본값은 runtime, dependsOnDefault 는 미지정(null 아님)\nok 41 - 정규화 — 호출부 kind 기본값은 runtime, dependsOnDefault 는 미지정(null 아님)\n  ---\n  duration_ms: 0.399831\n  ...\n# Subtest: U01 FastAPI Query(regex=) — C1 만 시그니처 알림, 나머지는 조용히\nok 42 - U01 FastAPI Query(regex=) — C1 만 시그니처 알림, 나머지는 조용히\n  ---\n  duration_ms: 5.120583\n  ...\n# Subtest: U02 httpx proxies→proxy — renamedArgs 충돌을 잡는다\nok 43 - U02 httpx proxies→proxy — renamedArgs 충돌을 잡는다\n  ---\n  duration_ms: 0.603521\n  ...\n# Subtest: U03 PyJWT — algorithms 필수 인자 누락을 시그니처 충돌로 본다\nok 44 - U03 PyJWT — algorithms 필수 인자 누락을 시그니처 충돌로 본다\n  ---\n  duration_ms: 0.81603\n  ...\n# Subtest: U04 Next cookies() 비동기 — await 여부로 반환 타입 충돌을 가른다\nok 45 - U04 Next cookies() 비동기 — await 여부로 반환 타입 충돌을 가른다\n  ---\n  duration_ms: 0.414031\n  ...\n# Subtest: U05 zod ZodError.errors 제거 — 읽는 필드가 삭제됐으면 충돌, issues 만 읽으면 호환\nok 46 - U05 zod ZodError.errors 제거 — 읽는 필드가 삭제됐으면 충돌, issues 만 읽으면 호환\n  ---\n  duration_ms: 0.56112\n  ...\n# Subtest: U09 pydantic ValidationError — 예전 이름을 잡으면 예외 알림, 상위 Exception 이면 조용히\nok 47 - U09 pydantic ValidationError — 예전 이름을 잡으면 예외 알림, 상위 Exception 이면 조용히\n  ---\n  duration_ms: 0.797921\n  ...\n# Subtest: U10 SQLAlchemy Engine.execute 제거 — 삭제 API 알림 + 래퍼/주석은 조용히\nok 48 - U10 SQLAlchemy Engine.execute 제거 — 삭제 API 알림 + 래퍼/주석은 조용히\n  ---\n  duration_ms: 0.3971\n  ...\n# Subtest: U14 BaseSettings 분리 — import 경로 변경 알림 W5\nok 49 - U14 BaseSettings 분리 — import 경로 변경 알림 W5\n  ---\n  duration_ms: 0.30224\n  ...\n# Subtest: U17 동작 변경 — 기본값에 기대면 알림, 명시적으로 처리했으면 호환 사용\nok 50 - U17 동작 변경 — 기본값에 기대면 알림, 명시적으로 처리했으면 호환 사용\n  ---\n  duration_ms: 0.318321\n  ...\n# Subtest: U21 pydantic 복합 — 깨짐 2건 + deprecated 경고는 판단 갈림, 주석은 조용히\nok 51 - U21 pydantic 복합 — 깨짐 2건 + deprecated 경고는 판단 갈림, 주석은 조용히\n  ---\n  duration_ms: 0.35444\n  ...\n# Subtest: U22 openai 1.x 복합 — 삭제 API 2건, 래퍼·테스트 픽스처는 조용히\nok 52 - U22 openai 1.x 복합 — 삭제 API 2건, 래퍼·테스트 픽스처는 조용히\n  ---\n  duration_ms: 0.30371\n  ...\n# Subtest: U24 패치 업그레이드 — 브레이킹 체인지가 없으면 4건 모두 minor_no_break\nok 53 - U24 패치 업그레이드 — 브레이킹 체인지가 없으면 4건 모두 minor_no_break\n  ---\n  duration_ms: 1.758521\n  ...\n# Subtest: U26 변경 대상 아닌 API — 브레이킹 체인지는 있지만 이 호출부는 영향 없음\nok 54 - U26 변경 대상 아닌 API — 브레이킹 체인지는 있지만 이 호출부는 영향 없음\n  ---\n  duration_ms: 0.1754\n  ...\n# Subtest: U27 이미 새 시그니처 — 4건 모두 already_new\nok 55 - U27 이미 새 시그니처 — 4건 모두 already_new\n  ---\n  duration_ms: 0.20058\n  ...\n# Subtest: U29 동적 호출 — getattr 는 판단 갈림(dynamic_call)\nok 56 - U29 동적 호출 — getattr 는 판단 갈림(dynamic_call)\n  ---\n  duration_ms: 0.38804\n  ...\n# Subtest: U31 연결 할당 — dependsOnDefault 미지정이면 판단 갈림(optional_behavior), false 면 호환 사용\nok 57 - U31 연결 할당 — dependsOnDefault 미지정이면 판단 갈림(optional_behavior), false 면 호환 사용\n  ---\n  duration_ms: 0.17863\n  ...\n# Subtest: 알림마다 최소 안전 패치 전/후와 검증 테스트가 붙는다\nok 58 - 알림마다 최소 안전 패치 전/후와 검증 테스트가 붙는다\n  ---\n  duration_ms: 0.21174\n  ...\n# Subtest: 판단 갈림 패치는 제안(tentative) 표시를 단다\nok 59 - 판단 갈림 패치는 제안(tentative) 표시를 단다\n  ---\n  duration_ms: 0.16542\n  ...\n# Subtest: trace — 9단계 도구 호출과 상태 전이 경로가 남는다\nok 60 - trace — 9단계 도구 호출과 상태 전이 경로가 남는다\n  ---\n  duration_ms: 0.315401\n  ...\n# Subtest: 학습 규칙 — grayClass 범위 규칙이 해당 판단 갈림만 조용히 내린다\nok 61 - 학습 규칙 — grayClass 범위 규칙이 해당 판단 갈림만 조용히 내린다\n  ---\n  duration_ms: 0.54897\n  ...\n# Subtest: 코퍼스 32개 업그레이드 · 호출부 128건 · 정답 깨짐 26건\nok 62 - 코퍼스 32개 업그레이드 · 호출부 128건 · 정답 깨짐 26건\n  ---\n  duration_ms: 0.10185\n  ...\n# Subtest: 기본 규칙 — 정답 깨짐 26건을 모두 잡고(미탐 0) 오탐은 5건(판단 갈림)\nok 63 - 기본 규칙 — 정답 깨짐 26건을 모두 잡고(미탐 0) 오탐은 5건(판단 갈림)\n  ---\n  duration_ms: 8.645966\n  ...\n# Subtest: classifyCall — 같은 호출부도 규칙 목록에 따라 disposition 이 바뀐다\nok 64 - classifyCall — 같은 호출부도 규칙 목록에 따라 disposition 이 바뀐다\n  ---\n  duration_ms: 0.933371\n  ...\n1..64\n# tests 64\n# suites 0\n# pass 64\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 422.918643\n",
+      "stderr": "",
+      "seconds": 0.858,
+      "timed_out": false,
+      "name": "unit-tests",
+      "ok": true,
+      "why": "ok"
+    },
+    {
+      "command": "node scripts/benchmark.mjs --gate --no-write",
+      "exit_code": 0,
+      "stdout": "\nbenchmark repeat 7 (--no-write: reports/ 그대로)\nPASS  agentLearned recall == 1\nPASS  agentLearned precision >= 0.95\nPASS  agentLearned F1 > baseline F1 + 0.25\nPASS  agentLearned F1 > agentBase F1 (학습 효과)\nPASS  baseline has misses (baseline < agent)\nPASS  learning: 2 accepted, 1 blocked\n",
+      "stderr": "",
+      "seconds": 0.108,
+      "timed_out": false,
+      "name": "benchmark-gate",
+      "ok": true,
+      "why": "ok"
+    },
+    {
+      "command": "python3 scripts/verify_doc_sync.py --gate",
+      "exit_code": 0,
+      "stdout": "문서-수치 대조: 55/55 통과 · 어긋남 0\n",
+      "stderr": "",
+      "seconds": 0.036,
+      "timed_out": false,
+      "name": "doc-sync",
+      "ok": true,
+      "why": "ok"
+    }
+  ],
+  "budgets": {
+    "ready_ms": {
+      "limit": 1500,
+      "measured": 256,
+      "ok": true
+    }
+  },
+  "unmeasured_budgets": [
+    "ci_p90_minutes"
+  ],
+  "verdict": "PASS",
+  "seconds": 2.07
+}

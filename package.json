@@ -1,0 +1,16 @@
+{
+  "name": "upgrade-impact-agent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "의존성·API 버전 업그레이드 체인지로그와 내 코드베이스 호출부를 대조해 실제로 깨지는 호출만 근거와 최소 안전 패치·검증 테스트로 알리고, 나머지는 조용히 통과시키는 업그레이드 영향 분석 에이전트",
+  "scripts": {
+    "start": "node server/server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "bench": "node scripts/benchmark.mjs",
+    "bench:gate": "node scripts/benchmark.mjs --gate"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

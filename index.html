@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>업그레이드 지킴이 — Upgrade Impact Agent</title>
+<meta name="description" content="의존성·API 버전 업그레이드의 체인지로그와 내 코드베이스 호출부를 대조해 실제로 깨지는 호출만 근거와 최소 안전 패치·검증 테스트로 알리고, 나머지는 조용히 통과시키는 업그레이드 영향 분석 에이전트." />
+<meta name="theme-color" content="#0d1215" />
+<link rel="canonical" href="https://changgi.github.io/upgrade-impact-agent/" />
+<meta property="og:title" content="업그레이드 지킴이 — Upgrade Impact Agent" />
+<meta property="og:description" content="의존성 업그레이드에서 내 코드가 실제로 깨지는 호출부만 짚어 최소 패치와 검증 테스트를 제안합니다. 거절 이유는 규칙이 되고, 과거 32개 업그레이드로 회귀시험을 통과해야만 활성화됩니다." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://changgi.github.io/upgrade-impact-agent/" />
+<meta property="og:image" content="https://changgi.github.io/upgrade-impact-agent/docs/screenshots/og-cover.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:site_name" content="업그레이드 지킴이 — Upgrade Impact Agent" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="업그레이드 지킴이 — Upgrade Impact Agent" />
+<meta name="twitter:description" content="의존성·API 업그레이드 체인지로그와 내 호출부를 대조해 실제로 깨지는 곳만 알림. 최소 안전 패치·검증 테스트 제안, 조용히 통과·판단 갈림 구분, 거절은 규칙이 되고 회귀시험을 통과해야 살아남습니다." />
+<meta name="twitter:image" content="https://changgi.github.io/upgrade-impact-agent/docs/screenshots/og-cover.png" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%235fd0b8'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-size='19' fill='%230a1f1b'%3EU%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="./app/styles.css" />
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#triage" aria-label="업그레이드 지킴이 홈">
+      <span class="mark" aria-hidden="true">U</span>
+      <span class="name">업그레이드 지킴이</span>
+      <span class="sub">Upgrade Impact Agent</span>
+    </a>
+    <nav class="nav" aria-label="화면 이동">
+      <a href="#triage" data-view-link="triage">영향 분석</a>
+      <a href="#replay" data-view-link="replay">재생</a>
+      <a href="#rules" data-view-link="rules">규칙</a>
+      <a href="#benchmark" data-view-link="benchmark">벤치마크</a>
+      <a href="#how" data-view-link="how">작동 방식</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ── 영향 분석 ── -->
+  <section class="view" id="view-triage" aria-labelledby="h-triage">
+    <div class="hero">
+      <div>
+        <span class="eyebrow">타산지석 5호 · 업그레이드 영향 분석 에이전트</span>
+        <h1 id="h-triage">깨지는 호출부만 짚어 최소 패치로 알립니다</h1>
+        <p class="lede">의존성·API 업그레이드의 <b>체인지로그(브레이킹 체인지)</b>와 내 코드베이스의 <b>호출부</b>를 시그니처·반환 타입·예외·import 경로·동작까지 맞대어 <b>실제로 깨지는 호출만</b> 근거와 <b>최소 안전 패치·검증 테스트</b>로 올립니다. 내부 구현만 바뀐 패치·변경 대상 아닌 API·주석 속 이름·이미 새 API·영향 없는 호환 사용은 이유와 함께 <b>조용히 통과</b>시키고, 동적 호출·불확실한 동작 변경은 사람에게 묻습니다.</p>
+      </div>
+      <div class="stat-strip" id="hero-stats" aria-label="벤치마크 요약"></div>
+    </div>
+
+    <div class="workbench">
+      <aside>
+        <div class="panel-head tight">
+          <h2 class="h-sm">업그레이드 목록</h2>
+          <span class="note" id="scenario-count-note">32개</span>
+        </div>
+        <div class="scenario-list" id="scenario-list" role="group" aria-label="업그레이드 목록"></div>
+      </aside>
+
+      <div>
+        <div class="panel" id="scenario-panel">
+          <div class="panel-head">
+            <div>
+              <h2 id="sc-title" class="h-md">업그레이드를 고르세요</h2>
+              <div class="note" id="sc-meta"></div>
+            </div>
+            <div class="actions" style="margin-top: 0">
+              <button class="btn accent" id="run-btn" type="button">영향 분석 실행</button>
+              <button class="btn ghost" id="reset-state-btn" type="button" title="브라우저에 저장한 학습 규칙과 결정을 지우고 처음 상태로">학습 초기화</button>
+            </div>
+          </div>
+          <div id="sc-upgrade"></div>
+          <div id="sc-calls"></div>
+        </div>
+
+        <div id="result-root" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 재생 ── -->
+  <section class="view" id="view-replay" aria-labelledby="h-replay" hidden>
+    <div class="panel-head mb-20">
+      <div>
+        <span class="eyebrow">실행 기록 · Trace</span>
+        <h2 id="h-replay" class="h-lg">판단 과정을 한 단계씩 재생합니다</h2>
+        <p class="hint" id="replay-scenario-note"></p>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="replay-play" type="button">재생</button>
+        <button class="btn" id="replay-prev" type="button">이전</button>
+        <button class="btn" id="replay-next" type="button">다음</button>
+      </div>
+    </div>
+    <div class="replay-wrap">
+      <div class="timeline">
+        <div class="replay-controls">
+          <input class="scrub" id="replay-scrub" type="range" min="0" max="8" value="0" aria-label="단계 위치" />
+          <span class="tl-ms" id="replay-pos">1 / 9</span>
+        </div>
+        <div id="timeline-list" role="list"></div>
+      </div>
+      <div class="replay-stage" id="replay-stage"></div>
+    </div>
+  </section>
+
+  <!-- ── 규칙 ── -->
+  <section class="view" id="view-rules" aria-labelledby="h-rules" hidden>
+    <div class="panel-head mb-20">
+      <div>
+        <span class="eyebrow">거절 이유 → 규칙 → 회귀시험</span>
+        <h2 id="h-rules" class="h-lg">거절은 규칙이 되고, 회귀시험을 통과해야 살아남습니다</h2>
+        <p class="hint">알림을 거절하면 구조화된 규칙 후보가 만들어집니다. 과거 벤치마크 32개 업그레이드 전체에 다시 돌려 <b>오탐은 줄고 미탐은 0건</b>일 때만 활성화합니다. 진짜로 깨지는 호출부를 놓치는 거절은 차단됩니다.</p>
+      </div>
+      <div class="actions">
+        <button class="btn ghost" id="rules-reset-btn" type="button">학습 초기화</button>
+      </div>
+    </div>
+    <div class="section-title">활성 규칙 <span class="count" id="active-count"></span></div>
+    <div id="active-rules"></div>
+    <div class="section-title">차단된 후보 <span class="count" id="blocked-count"></span></div>
+    <div id="blocked-rules"></div>
+    <div class="section-title">학습 기록 <span class="count">스크립트 에피소드 3건</span></div>
+    <div id="learning-log"></div>
+    <div class="section-title">사람의 결정 기록 <span class="count" id="decision-count"></span></div>
+    <div id="decision-log"></div>
+  </section>
+
+  <!-- ── 벤치마크 ── -->
+  <section class="view" id="view-benchmark" aria-labelledby="h-benchmark" hidden>
+    <div class="panel-head mb-20">
+      <div>
+        <span class="eyebrow">단순 규칙 Baseline 대비 실측</span>
+        <h2 id="h-benchmark" class="h-lg">체인지로그 이름 매칭 봇과 무엇이 다른가</h2>
+        <p class="hint" id="bench-note"></p>
+      </div>
+    </div>
+    <div id="bench-root"></div>
+  </section>
+
+  <!-- ── 작동 방식 ── -->
+  <section class="view" id="view-how" aria-labelledby="h-how" hidden>
+    <div class="panel-head mb-20">
+      <div>
+        <span class="eyebrow">5대 필승 구조</span>
+        <h2 id="h-how" class="h-lg">한 가지 수고만 덜어 줍니다</h2>
+        <p class="hint">“의존성 버전 올리기 전에 체인지로그를 읽고, 내 코드 어디가 깨지는지 찾아 고치고, 테스트까지 돌리다 반나절” — 이 한 가지 고통만 겨냥합니다.</p>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step-card"><span class="n">01</span><h3>고통 1점</h3><p>업그레이드 체인지로그와 내 호출부를 대조해 <b>실제로 깨지는 호출부만</b> 근거·최소 안전 패치·검증 테스트로 알림. 자동 수정·자동 커밋·자동 배포는 하지 않습니다.</p></div>
+      <div class="step-card"><span class="n">02</span><h3>Quiet vs Alert + HITL</h3><p>내부 구현만 바뀐 패치·변경 대상 아닌 API·주석 속 이름·이미 새 API·영향 없는 호환 사용·테스트 픽스처·호환 래퍼는 조용히 통과. 실제 시그니처·반환·예외·삭제·import·동작 충돌은 패치 전/후와 함께 사람에게 승인/거절을 묻습니다.</p></div>
+      <div class="step-card"><span class="n">03</span><h3>거절 → 규칙 → 회귀시험</h3><p>거절 사유를 규칙 후보로 만들고, 과거 32개 업그레이드 전체로 미탐 0건·오탐 감소를 확인한 뒤에만 활성화합니다.</p></div>
+      <div class="step-card"><span class="n">04</span><h3>Baseline 실측 비교</h3><p>체인지로그 브레이킹 줄에 심볼 이름이 보이면 호출부를 의심으로 올리는 기준선과 같은 코퍼스에서 정밀도·재현율·F1·오알람률(불필요한 알림률)·지연을 7회 반복 측정했습니다.</p></div>
+      <div class="step-card"><span class="n">05</span><h3>Trace + Replay</h3><p>업그레이드 정규화부터 HITL 패치 승인 요청까지 9단계 상태 머신 전이와 도구 호출을 타임라인으로 재생합니다.</p></div>
+    </div>
+    <div class="two-col" style="margin-top: 20px">
+      <div class="panel">
+        <h2 style="font-size: 20px; margin-bottom: 12px">판단 파이프라인 9단계 (상태 머신)</h2>
+        <ul class="kv">
+          <li><span class="k">1 normalize_upgrade</span><span>업그레이드·코드베이스 정규화 — 패키지·버전·호출부·파일 (ingested → normalized)</span></li>
+          <li><span class="k">2 parse_changelog</span><span>체인지로그 → 체인지 파싱 — 브레이킹 체인지·deprecated 경고, 타입별 분류</span></li>
+          <li><span class="k">3 match_calls</span><span>호출부 ↔ 체인지 심볼 매칭 (같은 이름) · 브레이킹·deprecated·변경 대상 아님</span></li>
+          <li><span class="k">4 extract_signals</span><span>인자·필드·예외 이름·await·기본값 의존 비교 + 문맥(주석·테스트·래퍼·동적)</span></li>
+          <li><span class="k">5 assess_impact</span><span>충돌 호출부의 영향 심각도 평가 (높음·중간·없음)</span></li>
+          <li><span class="k">6 match_runbook</span><span>런북 Q1–Q7(조용히 통과) · W1–W6(알림) · G1(판단 갈림) 매칭</span></li>
+          <li><span class="k">7 classify_impact</span><span>Quiet(조용히 통과) vs Alert(알림) vs 판단 갈림 분류</span></li>
+          <li><span class="k">8 apply_policy</span><span>학습 규칙으로 알림을 조용히 통과로 내리기</span></li>
+          <li><span class="k">9 escalate_hitl</span><span>남은 알림을 최소 안전 패치 전/후·검증 테스트와 함께 사람 승인 요청(HITL)으로 올리기</span></li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h2 style="font-size: 20px; margin-bottom: 12px">읽는 법 · 한계</h2>
+        <ul class="kv">
+          <li><span class="k">조용히 통과</span><span>내부 구현만 바뀐 마이너·패치, 변경 대상 아닌 API, 주석·문서 속 이름만, 이미 새 API·새 시그니처, 바뀐 인자·필드를 쓰지 않는 호환 사용, 테스트 픽스처·더미, 호환 래퍼가 처리하는 호출</span></li>
+          <li><span class="k">알림</span><span>시그니처 변경(바뀐/새 필수 인자), 반환 타입·응답 구조 변경(Promise·삭제 필드), 예외 타입·이름 변경, 삭제·이름 변경된 API, import 경로 변경, 기본값·동작 변경</span></li>
+          <li><span class="k">판단 갈림</span><span>동적 호출(getattr·eval), 영향이 불확실한 동작 변경, deprecated 경고 전용, 전이 타입 — 런북 밖이라 지우지 않고 사람에게 묻습니다. 거절하면 규칙이 됩니다.</span></li>
+          <li><span class="k">의도적으로 안 하는 것</span><span>자동 코드 수정·자동 커밋·자동 배포·패키지 자동 업그레이드. 패치 전/후와 검증 테스트만 제시하고, 적용과 커밋은 사람이 승인합니다.</span></li>
+          <li><span class="k">한계</span><span>구조화된 체인지로그(심볼·인자·필드·예외 이름) 기준이라 문서에 없는 암묵적 변경이나 런타임 데이터에 따른 동작 변화는 잡지 못합니다. 모든 판단은 결정적으로 재현되고 외부 LLM을 부르지 않습니다.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <span>업그레이드 지킴이 · Upgrade Impact Agent — 2026 LangChain Personal Agent Hackathon 타산지석 5호. 브라우저 안에서 결정적으로 실행됩니다(서버·외부 호출 없음).</span>
+    <span><a href="https://github.com/changgi/upgrade-impact-agent">GitHub</a> · <a href="./BENCHMARK_REPORT.md">BENCHMARK_REPORT.md</a></span>
+  </div>
+</footer>
+
+<script type="module" src="./app/app.js"></script>
+</body>
+</html>
