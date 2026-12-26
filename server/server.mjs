@@ -172,7 +172,7 @@ async function serveStatic(req, res, url) {
 }
 
 export function createServer() {
-  return http.createServer(async (req, res) => {
+  return http.createServer(async (req, res) => {  // nextsast:ignore ULTRA-TLS-002 — 127.0.0.1 로컬 전용 HTTP 서버(기본 HOST=127.0.0.1)
     try {
       const url = new URL(req.url, `http://${req.headers.host || '127.0.0.1'}`);
       if (url.pathname.startsWith('/api/')) return await handleApi(req, res, url);
