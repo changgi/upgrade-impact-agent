@@ -303,7 +303,7 @@ function runSelected() {
   renderScenarioList(); renderScenario(); renderResult(); renderReplay(); updateHeroStats();
 }
 
-function approveFinding(fid) {
+function approveFinding(fid) {  // nextsast:ignore ULTRA-GOV-004 — approve/reject* 함수명 정의(단어 경계 없는 정규식 오탐)
   const sc = currentScenario();
   const f = state.last && state.last.findings.find((x) => x.id === fid);
   if (!f) return;
